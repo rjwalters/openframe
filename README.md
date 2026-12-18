@@ -74,3 +74,4 @@ another TV.
 - `scripts/` — standalone zero-dep diagnostic scripts
 - `docs/` — verified 2024/Y2025 API notes (`docs/api.md`), dev mode (`docs/devmode.md`), flicker notes (`docs/flicker.md`)
 - `tests/` — offline pytest suite
+- [`ROADMAP.md`](ROADMAP.md) — long-term architecture for complete local control (daemon, HDMI-CEC, Ex-Link, dynamic Art Mode canvas, MCP server, web UI, Tizen `.wgt` companion)
