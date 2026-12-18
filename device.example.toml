@@ -1,0 +1,32 @@
+# Copy to device.toml and edit for your TV. device.toml is gitignored.
+# Example values are based on a 2024 65" Samsung The Frame (QN65LS03DAFXZA).
+
+[tv]
+name       = "65\" The Frame"
+host       = "192.168.1.50"
+model      = "QN65LS03DAFXZA"
+model_code = "24_PTM_FTV_T09"
+uuid       = "00000000-0000-0000-0000-000000000000"
+
+# Wi-Fi MAC for Wake-on-LAN (find it via `python3 scripts/probe.py <tv-ip>`)
+wifi_mac   = "AA:BB:CC:DD:EE:FF"
+
+[ports]
+rest    = 8001   # http info + app REST API
+remote  = 8002   # wss secure remote + art
+devmode = 8080   # only live once developer mode is enabled on the TV
+upnp    = 9197   # UPnP MediaRenderer (volume, mute, media cast)
+
+[client]
+# How this client identifies itself to the TV (shown in the pairing prompt).
+name       = "openframe"
+token_file = ".token"
+timeout    = 5.0
+
+# Optional extra app aliases (merged with built-in catalog):
+# [apps]
+# jellyfin = "1234567890"
+
+# Optional remote key macros (`openframe macro <name>`):
+# [macros]
+# apple_tv = ["home", "sleep:0.6", "right", "ok"]

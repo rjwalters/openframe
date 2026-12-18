@@ -1,0 +1,18 @@
+# secrets / per-device state
+.token
+*.token
+device.toml
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# art/photo working dirs
+art_cache/
+uploads/
+
+# Local Squad room
+.squad/

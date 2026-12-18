@@ -1,0 +1,9 @@
+# Samsung Tizen TV WebSocket + Art Mode API
+samsungtvws[async,encrypted]>=3.0.0
+
+# wakeonlan helper for powering the TV on from standby
+wakeonlan>=3.0.0
+
+# Image preparation (EXIF orientation, 4K 16:9 crop/fit) for Art Mode uploads
+Pillow>=10.0.0
+
