@@ -31,7 +31,7 @@ uv pip install --no-deps -e .
 # Discover your TV's model, UUID, and Wi-Fi MAC (no pairing needed):
 python3 scripts/probe.py <your-tv-ip>
 
-cp device.example.toml device.toml   # fill in your TV's IP and wifi_mac
+cp device.example.toml device.toml   # or ~/.config/openframe/device.toml (fill in IP & wifi_mac)
 
 # 1. Wake if in standby, then check live status:
 openframe wake --wait

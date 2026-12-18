@@ -57,16 +57,44 @@ class Device:
             return "255.255.255.255"
 
 
-def load(path: str | Path | None = None) -> Device:
-    """Load device.toml (or OPENFRAME_CONFIG), falling back to device.example.toml."""
+def xdg_config_path() -> Path:
+    """Return the XDG user config path (~/.config/openframe/device.toml)."""
+    xdg_home = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg_home).expanduser() if xdg_home else (Path.home() / ".config")
+    return base / "openframe" / "device.toml"
+
+
+def resolve_config_path(path: str | Path | None = None) -> Path:
+    """Resolve the device config file path.
+
+    Search order:
+      1. Explicit `path` argument (`-c` / `--config`)
+      2. `OPENFRAME_CONFIG` environment variable
+      3. `./device.toml` (current working directory)
+      4. `<repo>/device.toml`
+      5. `$XDG_CONFIG_HOME/openframe/device.toml` (default `~/.config/openframe/device.toml`)
+      6. `<repo>/device.example.toml` fallback
+    """
     env_path = os.environ.get("OPENFRAME_CONFIG")
     if path is not None:
-        cfg_path = Path(path).expanduser()
-    elif env_path:
-        cfg_path = Path(env_path).expanduser()
-    else:
-        real = REPO_ROOT / "device.toml"
-        cfg_path = real if real.exists() else REPO_ROOT / "device.example.toml"
+        return Path(path).expanduser()
+    if env_path:
+        return Path(env_path).expanduser()
+
+    candidates = [
+        Path.cwd() / "device.toml",
+        REPO_ROOT / "device.toml",
+        xdg_config_path(),
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return REPO_ROOT / "device.example.toml"
+
+
+def load(path: str | Path | None = None) -> Device:
+    """Load device configuration from device.toml or XDG config."""
+    cfg_path = resolve_config_path(path)
 
     if not cfg_path.exists():
         sys.exit(f"No device config found at {cfg_path}")

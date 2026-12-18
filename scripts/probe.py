@@ -10,6 +10,7 @@ Wi-Fi MAC and UUID for setting up `device.toml`) and open local control ports.
 from __future__ import annotations
 
 import json
+import os
 import socket
 import sys
 import urllib.request
@@ -22,12 +23,23 @@ except ModuleNotFoundError:  # pragma: no cover
 
 
 def _host_from_config() -> str | None:
-    cfg = Path(__file__).resolve().parent.parent / "device.toml"
-    if not cfg.exists() or tomllib is None:
+    if tomllib is None:
         return None
-    with cfg.open("rb") as fh:
-        data = tomllib.load(fh)
-    return data.get("tv", {}).get("host")
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    xdg_cfg = (Path(xdg).expanduser() if xdg else Path.home() / ".config") / "openframe" / "device.toml"
+    candidates = [
+        Path.cwd() / "device.toml",
+        Path(__file__).resolve().parent.parent / "device.toml",
+        xdg_cfg,
+    ]
+    for cfg in candidates:
+        if cfg.exists():
+            with cfg.open("rb") as fh:
+                data = tomllib.load(fh)
+            host = data.get("tv", {}).get("host")
+            if host:
+                return host
+    return None
 
 
 def port_open(host: str, port: int, timeout: float = 2.0) -> bool:

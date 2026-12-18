@@ -56,6 +56,25 @@ netflix_home = ["home", "sleep:0.5", "ok"]
     assert dev.macros["netflix_home"] == ["home", "sleep:0.5", "ok"]
 
 
+def test_config_load_xdg_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    xdg_dir = tmp_path / "xdg"
+    cfg_dir = xdg_dir / "openframe"
+    cfg_dir.mkdir(parents=True)
+    (cfg_dir / "device.toml").write_text(
+        '[tv]\nname = "XDG Frame"\nhost = "192.0.2.42"\n[client]\ntoken_file = ".token"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("OPENFRAME_CONFIG", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg_dir))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(config, "REPO_ROOT", tmp_path)
+
+    dev = config.load()
+    assert dev.name == "XDG Frame"
+    assert dev.host == "192.0.2.42"
+    assert dev.token_path == cfg_dir / ".token"
+
+
 # ---------------------------------------------------------------------------
 # remote
 # ---------------------------------------------------------------------------
